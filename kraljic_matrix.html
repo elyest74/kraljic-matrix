@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Matriz de Kraljic</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{--navy:#0a1628;--navy2:#0d1f3c;--blue:#1a3a6b;--blue2:#1e4d8c;--accent:#2563eb;--accent2:#3b82f6;--gold:#f59e0b;--teal:#0ea5e9;--green:#10b981;--red:#ef4444;--purple:#8b5cf6;--light:#e8f0fe;--border:#1e3a6e;--text:#e2e8f0;--text2:#94a3b8;--white:#ffffff;--card:#0f2044;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--navy);color:var(--text);min-height:100vh;}
+header{background:linear-gradient(135deg,var(--navy2),var(--blue));padding:16px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);box-shadow:0 2px 20px rgba(0,0,0,.4);}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--accent),var(--teal));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.logo h1{font-size:1.25rem;font-weight:700;color:var(--white);}
+.logo p{font-size:.7rem;color:var(--text2);margin-top:2px;}
+.header-right{display:flex;align-items:center;gap:10px;}
+.lang-btn{background:var(--blue);border:1px solid var(--border);color:var(--text);padding:5px 12px;border-radius:6px;cursor:pointer;font-size:.8rem;transition:all .2s;}
+.lang-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.credit{font-size:.7rem;color:var(--text2);text-align:right;line-height:1.4;}
+.tabs{display:flex;background:var(--navy2);border-bottom:1px solid var(--border);padding:0 28px;}
+.tab{padding:13px 20px;cursor:pointer;font-size:.84rem;font-weight:500;color:var(--text2);border-bottom:2px solid transparent;transition:all .2s;}
+.tab.active{color:var(--accent2);border-bottom-color:var(--accent2);}
+.tab:hover:not(.active){color:var(--text);}
+main{padding:22px 28px;max-width:1400px;margin:0 auto;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:18px;}
+.card-title{font-size:.85rem;font-weight:700;color:var(--accent2);margin-bottom:14px;display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.05em;}
+label{font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px;}
+select,input[type=text]{width:100%;background:var(--blue);border:1px solid var(--border);color:var(--text);padding:8px 11px;border-radius:8px;font-size:.84rem;outline:none;transition:border .2s;}
+select:focus,input[type=text]:focus{border-color:var(--accent);}
+select option{background:var(--navy2);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.btn{padding:8px 16px;border-radius:8px;border:none;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--teal));color:#fff;}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 4px 15px rgba(37,99,235,.4);}
+.btn-secondary{background:var(--blue);border:1px solid var(--border);color:var(--text);}
+.btn-secondary:hover{background:var(--blue2);}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#d97706);color:#1a1a1a;}
+.btn-green{background:linear-gradient(135deg,var(--green),#059669);color:#fff;}
+.btn-sm{padding:5px 11px;font-size:.77rem;}
+.data-table{width:100%;border-collapse:collapse;font-size:.81rem;}
+.data-table th{background:var(--blue);color:var(--text2);padding:9px 11px;text-align:left;font-weight:600;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;}
+.data-table td{padding:8px 11px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle;}
+.data-table tr:hover td{background:rgba(255,255,255,.03);}
+.data-table input[type=text]{width:100%;background:transparent;border:1px solid transparent;color:var(--text);padding:4px 6px;border-radius:4px;font-size:.81rem;}
+.data-table input[type=text]:focus{border-color:var(--accent);background:var(--blue);outline:none;}
+.score-chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:700;min-width:32px;text-align:center;}
+.chip-high{background:rgba(239,68,68,.2);color:#fca5a5;}
+.chip-mid{background:rgba(245,158,11,.2);color:#fcd34d;}
+.chip-low{background:rgba(16,185,129,.2);color:#6ee7b7;}
+.quadrant-pill{display:inline-block;padding:3px 9px;border-radius:10px;font-size:.72rem;font-weight:700;}
+.pill-strategic{background:rgba(37,99,235,.25);color:#93c5fd;}
+.pill-leverage{background:rgba(16,185,129,.25);color:#6ee7b7;}
+.pill-bottleneck{background:rgba(245,158,11,.25);color:#fcd34d;}
+.pill-noncritical{background:rgba(100,130,180,.2);color:#94a3b8;}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px 17px;}
+.kpi-label{font-size:.7rem;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+.kpi-value{font-size:1.55rem;font-weight:800;color:var(--white);}
+.kpi-sub{font-size:.68rem;color:var(--text2);margin-top:2px;}
+.m-cell{border-radius:10px;padding:14px;display:flex;flex-direction:column;position:relative;overflow:hidden;transition:transform .2s;}
+.m-cell:hover{transform:scale(1.01);z-index:2;}
+.cell-strategic{background:linear-gradient(135deg,#1d4ed8,#1e40af);border:1px solid rgba(59,130,246,.4);}
+.cell-leverage{background:linear-gradient(135deg,#065f46,#047857);border:1px solid rgba(16,185,129,.4);}
+.cell-bottleneck{background:linear-gradient(135deg,#92400e,#b45309);border:1px solid rgba(245,158,11,.4);}
+.cell-noncritical{background:linear-gradient(135deg,#1e3a5f,#1a3356);border:1px solid rgba(100,130,180,.3);}
+.cell-title{font-size:.95rem;font-weight:800;color:#fff;}
+.cell-subtitle{font-size:.68rem;color:rgba(255,255,255,.6);margin-top:2px;}
+.cell-icon{font-size:1.6rem;margin-bottom:6px;}
+.cell-items{margin-top:8px;flex:1;overflow-y:auto;max-height:160px;}
+.cell-item{background:rgba(255,255,255,.12);border-radius:5px;padding:4px 8px;margin-bottom:4px;font-size:.7rem;color:rgba(255,255,255,.9);display:flex;justify-content:space-between;align-items:center;gap:6px;}
+.item-spend{font-size:.66rem;color:rgba(255,255,255,.6);white-space:nowrap;}
+.rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.rec-card{border-radius:10px;padding:15px;border:1px solid;}
+.rec-strategic{background:rgba(29,78,216,.15);border-color:rgba(59,130,246,.3);}
+.rec-leverage{background:rgba(6,95,70,.15);border-color:rgba(16,185,129,.3);}
+.rec-bottleneck{background:rgba(146,64,14,.15);border-color:rgba(245,158,11,.3);}
+.rec-noncritical{background:rgba(30,58,95,.15);border-color:rgba(100,130,180,.2);}
+.rec-title{font-size:.84rem;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.rec-items{list-style:none;}
+.rec-items li{font-size:.76rem;color:var(--text2);padding:4px 0 4px 14px;position:relative;border-bottom:1px solid rgba(255,255,255,.05);}
+.rec-items li::before{content:'→';position:absolute;left:0;color:var(--accent2);}
+.action-badge{display:inline-block;font-size:.63rem;font-weight:700;padding:1px 6px;border-radius:8px;margin-left:5px;}
+.badge-urgent{background:rgba(239,68,68,.25);color:#fca5a5;}
+.badge-short{background:rgba(245,158,11,.25);color:#fcd34d;}
+.badge-mid{background:rgba(16,185,129,.25);color:#6ee7b7;}
+.client-item{background:var(--blue);border:1px solid var(--border);border-radius:8px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all .2s;margin-bottom:8px;}
+.client-item:hover{border-color:var(--accent);}
+.client-name-lbl{font-size:.84rem;font-weight:600;}
+.client-meta{font-size:.7rem;color:var(--text2);margin-top:2px;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:none;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px;width:420px;max-width:95vw;}
+.modal h3{font-size:1rem;font-weight:700;margin-bottom:14px;}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;}
+.info-box{background:rgba(37,99,235,.1);border:1px solid rgba(59,130,246,.3);border-radius:8px;padding:12px 14px;font-size:.78rem;color:var(--text2);margin-bottom:14px;line-height:1.6;}
+.info-box strong{color:var(--accent2);}
+.section{display:none;}.section.active{display:block;}
+.flex{display:flex;align-items:center;gap:10px;}.flex-end{justify-content:flex-end;}.flex-wrap{flex-wrap:wrap;}
+.mt8{margin-top:8px;}.mt14{margin-top:14px;}.mt18{margin-top:18px;}
+.no-data{text-align:center;padding:36px;color:var(--text2);font-size:.84rem;}
+footer{text-align:center;padding:16px;font-size:.7rem;color:var(--text2);border-top:1px solid var(--border);margin-top:18px;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--navy);}
+::-webkit-scrollbar-thumb{background:var(--blue2);border-radius:10px;}
+.mode-card{border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;border:2px solid var(--border);}
+.mode-card.selected{border-color:var(--accent);background:rgba(37,99,235,.1);}
+.mode-card:hover:not(.selected){border-color:var(--blue2);}
+.mode-icon{font-size:1.5rem;margin-bottom:8px;}
+.mode-title{font-weight:700;font-size:.88rem;}
+.mode-desc{font-size:.74rem;color:var(--text2);margin-top:4px;line-height:1.5;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⬡</div>
+    <div>
+      <h1 id="h-title">Matriz de Kraljic</h1>
+      <p id="h-sub">Herramienta de Análisis de Compras Estratégicas</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="lang-btn active" onclick="setLang('es')" id="btn-es">ES</button>
+    <button class="lang-btn" onclick="setLang('en')" id="btn-en">EN</button>
+    <div class="credit" id="credit-txt">Creado por<br><strong>Elymar Estévez</strong></div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showSection('setup')" id="tab-setup">⚙ Configuración</div>
+  <div class="tab" onclick="showSection('data')" id="tab-data">📊 Datos</div>
+  <div class="tab" onclick="showSection('matrix')" id="tab-matrix">🔲 Matriz</div>
+  <div class="tab" onclick="showSection('clients')" id="tab-clients">👥 Clientes</div>
+</div>
+
+<main>
+
+<!-- SETUP -->
+<div class="section active" id="section-setup">
+  <div class="card">
+    <div class="card-title">🏢 <span id="lbl-client-info">Información del Cliente</span></div>
+    <div class="grid2">
+      <div>
+        <label id="lbl-client-name">Nombre del Cliente / Empresa</label>
+        <input type="text" id="client-name" placeholder="Ej: Empresa ABC">
+      </div>
+      <div>
+        <label id="lbl-sector">Sector de la Empresa</label>
+        <select id="sector-select">
+          <option value="">-- Seleccionar --</option>
+          <option value="manufactura">Manufactura / Industria</option>
+          <option value="retail">Retail / Comercio</option>
+          <option value="salud">Salud / Farmacia</option>
+          <option value="it">Tecnología / IT</option>
+          <option value="construccion">Construcción / Infraestructura</option>
+          <option value="servicios">Servicios / Consultoría</option>
+          <option value="alimentacion">Alimentación / Agroindustria</option>
+          <option value="energia">Energía / Utilities</option>
+        </select>
+      </div>
+      <div>
+        <label id="lbl-analyst">Analista / Consultor</label>
+        <input type="text" id="analyst-name" value="Elymar Estévez">
+      </div>
+      <div>
+        <label id="lbl-date">Fecha del Análisis</label>
+        <input type="text" id="analysis-date">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📂 <span id="lbl-input-mode">Modo de Entrada de Datos</span></div>
+    <div class="info-box" id="info-autoscore">
+      💡 <strong id="info-title">Puntuación automática:</strong> <span id="info-desc">La aplicación calcula el Impacto en Negocio y el Riesgo de Suministro automáticamente en función del nombre de la categoría/proveedor, el gasto relativo y las características del sector seleccionado. Solo necesitas indicar el nombre y el gasto.</span>
+    </div>
+    <div class="grid2">
+      <div class="mode-card selected" onclick="setMode('category')" id="mode-cat">
+        <div class="mode-icon">🗂</div>
+        <div class="mode-title" id="mode-cat-title">Por Categoría</div>
+        <div class="mode-desc" id="mode-cat-desc">Introduce categorías de compra con su gasto anual. La app clasificará cada una en la matriz automáticamente según el sector.</div>
+      </div>
+      <div class="mode-card" onclick="setMode('supplier')" id="mode-sup">
+        <div class="mode-icon">🏭</div>
+        <div class="mode-title" id="mode-sup-title">Por Proveedor</div>
+        <div class="mode-desc" id="mode-sup-desc">Introduce proveedores con su gasto. La app infiere la categoría de cada proveedor y luego aplica la puntuación automática según el sector.</div>
+      </div>
+    </div>
+    <div class="mt14 flex flex-end">
+      <button class="btn btn-primary" onclick="goToData()" id="btn-next">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- DATA -->
+<div class="section" id="section-data">
+  <div class="card">
+    <div class="card-title" id="data-card-title">📋 Datos de Categorías</div>
+    <div class="info-box" id="info-box-data">
+      ✅ Solo introduce el <strong>nombre</strong> y el <strong>gasto anual</strong>. El sistema calcula automáticamente el <strong>Impacto en Negocio</strong> y el <strong>Riesgo de Suministro</strong> al generar la matriz.
+    </div>
+    <div class="flex flex-wrap mt8" style="gap:8px;margin-bottom:14px;">
+      <button class="btn btn-secondary btn-sm" onclick="addRow()" id="btn-add-row">+ Añadir fila</button>
+      <button class="btn btn-secondary btn-sm" onclick="downloadTemplate()" id="btn-dl-tmpl">⬇ Descargar plantilla Excel</button>
+      <label class="btn btn-secondary btn-sm" style="cursor:pointer">
+        📤 <span id="btn-upload-excel">Cargar Excel</span>
+        <input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="uploadExcel(this)">
+      </label>
+    </div>
+    <table class="data-table" id="cat-table">
+      <thead>
+        <tr>
+          <th id="th-name">Categoría / Nombre</th>
+          <th id="th-spend">Gasto Anual (€)</th>
+          <th style="width:40px">—</th>
+        </tr>
+      </thead>
+      <tbody id="cat-tbody"></tbody>
+    </table>
+    <div class="mt14 flex flex-end">
+      <button class="btn btn-primary" onclick="generateMatrix()" id="btn-gen">🔲 Generar Matriz</button>
+    </div>
+  </div>
+</div>
+
+<!-- MATRIX -->
+<div class="section" id="section-matrix">
+  <div class="kpi-row" id="kpi-row"></div>
+
+  <div class="card">
+    <div class="card-title" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <span>🔲 <span id="lbl-matrix">Matriz de Kraljic</span> – <span id="matrix-client-name" style="color:var(--gold)"></span></span>
+      <div class="flex" style="gap:8px;">
+        <button class="btn btn-gold btn-sm" onclick="exportPDF()" id="btn-pdf">⬇ PDF</button>
+        <button class="btn btn-secondary btn-sm" onclick="exportPNG()" id="btn-png">🖼 PNG</button>
+        <button class="btn btn-green btn-sm" onclick="saveClient()" id="btn-save">💾 <span id="btn-save-lbl">Guardar</span></button>
+      </div>
+    </div>
+
+    <div id="matrix-printable">
+      <div style="padding:4px 2px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <span style="background:rgba(37,99,235,.2);color:var(--accent2);padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;" id="matrix-sector-badge"></span>
+          <span style="font-size:.73rem;color:var(--text2)" id="matrix-date-badge"></span>
+        </div>
+        <span style="font-size:.72rem;color:var(--text2)" id="matrix-analyst-badge"></span>
+      </div>
+
+      <!-- MATRIX VISUAL -->
+      <div style="display:flex;gap:8px;align-items:stretch;">
+        <!-- Y axis label -->
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:32px;gap:6px;padding-bottom:44px;">
+          <div style="font-size:.65rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.1em;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;" id="ylabel">RIESGO DE SUMINISTRO ▲</div>
+        </div>
+        <div style="flex:1;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;height:420px;">
+            <div class="m-cell cell-bottleneck" id="cell-bottleneck">
+              <div><div class="cell-icon">⚠️</div><div class="cell-title" id="ct-bottleneck">Cuello de Botella</div><div class="cell-subtitle" id="cs-bottleneck">Alto riesgo · Bajo impacto</div></div>
+              <div class="cell-items" id="items-bottleneck"></div>
+            </div>
+            <div class="m-cell cell-strategic" id="cell-strategic">
+              <div><div class="cell-icon">⭐</div><div class="cell-title" id="ct-strategic">Estratégico</div><div class="cell-subtitle" id="cs-strategic">Alto riesgo · Alto impacto</div></div>
+              <div class="cell-items" id="items-strategic"></div>
+            </div>
+            <div class="m-cell cell-noncritical" id="cell-noncritical">
+              <div><div class="cell-icon">📦</div><div class="cell-title" id="ct-noncritical">No Crítico</div><div class="cell-subtitle" id="cs-noncritical">Bajo riesgo · Bajo impacto</div></div>
+              <div class="cell-items" id="items-noncritical"></div>
+            </div>
+            <div class="m-cell cell-leverage" id="cell-leverage">
+              <div><div class="cell-icon">💪</div><div class="cell-title" id="ct-leverage">Apalancamiento</div><div class="cell-subtitle" id="cs-leverage">Bajo riesgo · Alto impacto</div></div>
+              <div class="cell-items" id="items-leverage"></div>
+            </div>
+          </div>
+          <!-- X axis -->
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0 0;gap:6px;">
+            <span style="font-size:.65rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em" id="xlabel-low">BAJO IMPACTO</span>
+            <div style="flex:1;height:2px;background:var(--text2);position:relative;"><span style="position:absolute;right:-5px;top:-7px;font-size:.65rem;color:var(--text2)">▶</span></div>
+            <span style="font-size:.65rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em" id="xlabel">IMPACTO EN NEGOCIO</span>
+            <div style="flex:1;height:2px;background:var(--text2);"></div>
+            <span style="font-size:.65rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em" id="xlabel-high">ALTO IMPACTO</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCATTER CHART -->
+  <div class="card">
+    <div class="card-title">📈 <span id="lbl-scatter">Gráfico de Dispersión – Gasto vs Riesgo & Complejidad</span></div>
+    <div style="position:relative;width:100%;height:480px;" id="scatter-wrap">
+      <canvas id="scatter-canvas" style="width:100%;height:100%;"></canvas>
+    </div>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;justify-content:center;" id="scatter-legend">
+      <span style="display:flex;align-items:center;gap:6px;font-size:.76rem;color:var(--text2)"><span style="width:12px;height:12px;border-radius:50%;background:#3b82f6;display:inline-block"></span><span id="leg-strategic">Estratégico</span></span>
+      <span style="display:flex;align-items:center;gap:6px;font-size:.76rem;color:var(--text2)"><span style="width:12px;height:12px;border-radius:50%;background:#10b981;display:inline-block"></span><span id="leg-leverage">Apalancamiento</span></span>
+      <span style="display:flex;align-items:center;gap:6px;font-size:.76rem;color:var(--text2)"><span style="width:12px;height:12px;border-radius:50%;background:#f59e0b;display:inline-block"></span><span id="leg-bottleneck">Cuello de Botella</span></span>
+      <span style="display:flex;align-items:center;gap:6px;font-size:.76rem;color:var(--text2)"><span style="width:12px;height:12px;border-radius:50%;background:#64748b;display:inline-block"></span><span id="leg-noncritical">No Crítico</span></span>
+      <span style="display:flex;align-items:center;gap:6px;font-size:.76rem;color:var(--text2)"><span style="width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3);border:1px solid #fff;display:inline-block"></span><span id="leg-size">Tamaño = peso del gasto</span></span>
+    </div>
+  </div>
+
+  <!-- SCORE TABLE -->
+  <div class="card">
+    <div class="card-title">📊 <span id="lbl-score-table">Detalle de Puntuaciones Calculadas</span></div>
+    <table class="data-table" id="score-table">
+      <thead>
+        <tr>
+          <th id="sth-name">Categoría / Proveedor</th>
+          <th id="sth-inferred">Categoría Inferida</th>
+          <th id="sth-spend">Gasto</th>
+          <th id="sth-impact">Impacto Negocio</th>
+          <th id="sth-risk">Riesgo Suministro</th>
+          <th id="sth-quadrant">Cuadrante</th>
+        </tr>
+      </thead>
+      <tbody id="score-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- RECOMMENDATIONS -->
+  <div class="card">
+    <div class="card-title">💡 <span id="lbl-recs">Recomendaciones y Planes de Acción</span></div>
+    <div class="rec-grid" id="rec-grid"></div>
+  </div>
+</div>
+
+<!-- CLIENTS -->
+<div class="section" id="section-clients">
+  <div class="card">
+    <div class="card-title">👥 <span id="lbl-saved-clients">Clientes Guardados</span></div>
+    <div id="client-list-wrap"><div class="no-data" id="no-clients-msg">No hay clientes guardados aún.</div></div>
+  </div>
+</div>
+
+</main>
+
+<footer id="footer-txt">Matriz de Kraljic · Herramienta de Análisis de Compras Estratégicas · Creado por <strong>Elymar Estévez</strong></footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-save">
+  <div class="modal">
+    <h3 id="modal-save-title">💾 Guardar Análisis</h3>
+    <p style="font-size:.8rem;color:var(--text2);margin-bottom:13px" id="modal-save-desc">El análisis se guardará asociado al nombre del cliente.</p>
+    <div><label id="modal-name-lbl">Nombre del cliente</label><input type="text" id="modal-client-input"></div>
+    <div class="modal-btns">
+      <button class="btn btn-secondary" onclick="closeModal('modal-save')" id="modal-cancel">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmSave()" id="modal-confirm">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── LANGUAGE ──────────────────────────────────────────────────────
+let lang = 'es';
+const T = {
+  es:{
+    'h-title':'Matriz de Kraljic','h-sub':'Herramienta de Análisis de Compras Estratégicas',
+    'credit-txt':'Creado por<br><strong>Elymar Estévez</strong>',
+    'tab-setup':'⚙ Configuración','tab-data':'📊 Datos','tab-matrix':'🔲 Matriz','tab-clients':'👥 Clientes',
+    'lbl-client-info':'Información del Cliente','lbl-client-name':'Nombre del Cliente / Empresa',
+    'lbl-sector':'Sector de la Empresa','lbl-analyst':'Analista / Consultor','lbl-date':'Fecha del Análisis',
+    'lbl-input-mode':'Modo de Entrada de Datos',
+    'info-title':'Puntuación automática:',
+    'info-desc':'La aplicación calcula el Impacto en Negocio y el Riesgo de Suministro automáticamente en función del nombre de la categoría/proveedor, el gasto relativo y las características del sector seleccionado. Solo necesitas indicar el nombre y el gasto.',
+    'mode-cat-title':'Por Categoría','mode-cat-desc':'Introduce categorías de compra con su gasto anual. La app clasificará cada una en la matriz automáticamente según el sector.',
+    'mode-sup-title':'Por Proveedor','mode-sup-desc':'Introduce proveedores con su gasto. La app infiere la categoría de cada proveedor y luego aplica la puntuación automática según el sector.',
+    'btn-next':'Siguiente →','data-card-title':'📋 Datos',
+    'info-box-data':'✅ Solo introduce el <strong>nombre</strong> y el <strong>gasto anual</strong>. El sistema calcula automáticamente el <strong>Impacto en Negocio</strong> y el <strong>Riesgo de Suministro</strong> al generar la matriz.',
+    'btn-add-row':'+ Añadir fila','btn-dl-tmpl':'⬇ Descargar plantilla Excel','btn-upload-excel':'Cargar Excel',
+    'th-name':'Categoría / Nombre','th-spend':'Gasto Anual (€)',
+    'btn-gen':'🔲 Generar Matriz','lbl-matrix':'Matriz de Kraljic','btn-save-lbl':'Guardar',
+    'ylabel':'RIESGO DE SUMINISTRO ▲','xlabel':'IMPACTO EN NEGOCIO','xlabel-low':'BAJO IMPACTO','xlabel-high':'ALTO IMPACTO',
+    'ct-bottleneck':'Cuello de Botella','cs-bottleneck':'Alto riesgo · Bajo impacto',
+    'ct-strategic':'Estratégico','cs-strategic':'Alto riesgo · Alto impacto',
+    'ct-noncritical':'No Crítico','cs-noncritical':'Bajo riesgo · Bajo impacto',
+    'ct-leverage':'Apalancamiento','cs-leverage':'Bajo riesgo · Alto impacto',
+    'lbl-score-table':'Detalle de Puntuaciones Calculadas',
+    'sth-name':'Categoría / Proveedor','sth-inferred':'Categoría Inferida','sth-spend':'Gasto',
+    'sth-impact':'Impacto Negocio','sth-risk':'Riesgo Suministro','sth-quadrant':'Cuadrante',
+    'lbl-recs':'Recomendaciones y Planes de Acción',
+    'lbl-saved-clients':'Clientes Guardados','no-clients-msg':'No hay clientes guardados aún.',
+    'modal-save-title':'💾 Guardar Análisis','modal-save-desc':'El análisis se guardará asociado al nombre del cliente.',
+    'modal-name-lbl':'Nombre del cliente','modal-cancel':'Cancelar','modal-confirm':'Guardar',
+    'footer-txt':'Matriz de Kraljic · Herramienta de Análisis de Compras Estratégicas · Creado por <strong>Elymar Estévez</strong>',
+    'btn-pdf':'⬇ PDF','btn-png':'🖼 PNG',
+  },
+  en:{
+    'h-title':'Kraljic Matrix','h-sub':'Strategic Purchasing Analysis Tool',
+    'credit-txt':'Created by<br><strong>Elymar Estévez</strong>',
+    'tab-setup':'⚙ Setup','tab-data':'📊 Data','tab-matrix':'🔲 Matrix','tab-clients':'👥 Clients',
+    'lbl-client-info':'Client Information','lbl-client-name':'Client / Company Name',
+    'lbl-sector':'Business Sector','lbl-analyst':'Analyst / Consultant','lbl-date':'Analysis Date',
+    'lbl-input-mode':'Data Input Mode',
+    'info-title':'Automatic scoring:',
+    'info-desc':'The application calculates Business Impact and Supply Risk automatically based on the category/supplier name, relative spend, and characteristics of the selected sector. You only need to enter the name and spend.',
+    'mode-cat-title':'By Category','mode-cat-desc':'Enter purchasing categories with their annual spend. The app will automatically classify each one in the matrix based on the sector.',
+    'mode-sup-title':'By Supplier','mode-sup-desc':'Enter suppliers with their spend. The app infers each supplier\'s category and then applies automatic scoring based on the sector.',
+    'btn-next':'Next →','data-card-title':'📋 Data',
+    'info-box-data':'✅ Just enter the <strong>name</strong> and <strong>annual spend</strong>. The system automatically calculates <strong>Business Impact</strong> and <strong>Supply Risk</strong> when generating the matrix.',
+    'btn-add-row':'+ Add row','btn-dl-tmpl':'⬇ Download Excel template','btn-upload-excel':'Upload Excel',
+    'th-name':'Category / Name','th-spend':'Annual Spend (€)',
+    'btn-gen':'🔲 Generate Matrix','lbl-matrix':'Kraljic Matrix','btn-save-lbl':'Save',
+    'ylabel':'SUPPLY RISK ▲','xlabel':'BUSINESS IMPACT','xlabel-low':'LOW IMPACT','xlabel-high':'HIGH IMPACT',
+    'ct-bottleneck':'Bottleneck','cs-bottleneck':'High risk · Low impact',
+    'ct-strategic':'Strategic','cs-strategic':'High risk · High impact',
+    'ct-noncritical':'Non-Critical','cs-noncritical':'Low risk · Low impact',
+    'ct-leverage':'Leverage','cs-leverage':'Low risk · High impact',
+    'lbl-score-table':'Calculated Score Detail',
+    'sth-name':'Category / Supplier','sth-inferred':'Inferred Category','sth-spend':'Spend',
+    'sth-impact':'Business Impact','sth-risk':'Supply Risk','sth-quadrant':'Quadrant',
+    'lbl-recs':'Recommendations & Action Plans',
+    'lbl-saved-clients':'Saved Clients','no-clients-msg':'No saved clients yet.',
+    'modal-save-title':'💾 Save Analysis','modal-save-desc':'The analysis will be saved under the client name.',
+    'modal-name-lbl':'Client name','modal-cancel':'Cancel','modal-confirm':'Save',
+    'footer-txt':'Kraljic Matrix · Strategic Purchasing Analysis Tool · Created by <strong>Elymar Estévez</strong>',
+    'btn-pdf':'⬇ PDF','btn-png':'🖼 PNG',
+  }
+};
+
+function setLang(l){
+  lang=l;
+  document.getElementById('btn-es').classList.toggle('active',l==='es');
+  document.getElementById('btn-en').classList.toggle('active',l==='en');
+  Object.keys(T[l]).forEach(k=>{const el=document.getElementById(k);if(el)el.innerHTML=T[l][k];});
+  const sm={manufactura:l==='es'?'Manufactura / Industria':'Manufacturing / Industry',retail:l==='es'?'Retail / Comercio':'Retail / Commerce',salud:l==='es'?'Salud / Farmacia':'Health / Pharma',it:'Tecnología / IT',construccion:l==='es'?'Construcción / Infraestructura':'Construction / Infrastructure',servicios:l==='es'?'Servicios / Consultoría':'Services / Consulting',alimentacion:l==='es'?'Alimentación / Agroindustria':'Food / Agro-industry',energia:l==='es'?'Energía / Utilities':'Energy / Utilities'};
+  Array.from(document.getElementById('sector-select').options).forEach(o=>{if(sm[o.value])o.text=sm[o.value];});
+}
+
+// ── STATE ─────────────────────────────────────────────────────────
+let inputMode='category', matrixData=[], clients={};
+
+// ── INIT ──────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('analysis-date').value=new Date().toLocaleDateString('es-ES');
+  loadClients(); addRow(); addRow(); addRow(); addRow();
+});
+
+// ── NAV ───────────────────────────────────────────────────────────
+function showSection(s){
+  document.querySelectorAll('.section').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('section-'+s).classList.add('active');
+  document.getElementById('tab-'+s).classList.add('active');
+}
+function goToData(){showSection('data');}
+
+// ── MODE ──────────────────────────────────────────────────────────
+function setMode(m){
+  inputMode=m;
+  ['cat','sup'].forEach(id=>{
+    document.getElementById('mode-'+id).classList.toggle('selected', (id==='cat'&&m==='category')||(id==='sup'&&m==='supplier'));
+  });
+  const modeLabel = m==='category'
+    ? (lang==='es'?'📋 Datos de Categorías':'📋 Category Data')
+    : (lang==='es'?'📋 Datos de Proveedores':'📋 Supplier Data');
+  document.getElementById('data-card-title').textContent=modeLabel;
+  document.getElementById('th-name').textContent = m==='category'
+    ? (lang==='es'?'Categoría / Nombre':'Category / Name')
+    : (lang==='es'?'Proveedor / Nombre':'Supplier / Name');
+}
+
+// ── TABLE ─────────────────────────────────────────────────────────
+function addRow(name='',spend=''){
+  const tbody=document.getElementById('cat-tbody');
+  const tr=document.createElement('tr');
+  const ph=lang==='es'?(inputMode==='category'?'Ej: Materia prima, Logística…':'Ej: Proveedor SA, XYZ Corp…'):(inputMode==='category'?'E.g.: Raw materials, Logistics…':'E.g.: Supplier SA, XYZ Corp…');
+  tr.innerHTML=`<td><input type="text" placeholder="${ph}" value="${name}"></td><td><input type="text" placeholder="0" value="${spend}" style="max-width:140px"></td><td><button class="btn btn-secondary btn-sm" onclick="this.closest('tr').remove()">✕</button></td>`;
+  tbody.appendChild(tr);
+}
+
+// ── EXCEL TEMPLATE ─────────────────────────────────────────────────
+function downloadTemplate(){
+  const sector=document.getElementById('sector-select').value||'general';
+  const examples=getExamples(sector);
+  const hdr=inputMode==='category'
+    ?[lang==='es'?'Categoría':'Category', lang==='es'?'Gasto Anual (€)':'Annual Spend (€)']
+    :[lang==='es'?'Proveedor':'Supplier', lang==='es'?'Gasto Anual (€)':'Annual Spend (€)'];
+  const ws_data=[hdr,...examples.map(e=>[e.name,e.spend])];
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.aoa_to_sheet(ws_data);
+  ws['!cols']=[{wch:32},{wch:20}];
+  XLSX.utils.book_append_sheet(wb,ws,'Kraljic');
+  XLSX.writeFile(wb,`Kraljic_Template_${sector}.xlsx`);
+}
+
+function getExamples(sector){
+  const d={
+    manufactura:[{name:'Materia prima principal',spend:500000},{name:'Componentes mecánicos',spend:250000},{name:'Maquinaria CNC',spend:300000},{name:'Mantenimiento MRO',spend:120000},{name:'Material de embalaje',spend:80000},{name:'Servicios de logística',spend:150000},{name:'Suministros de oficina',spend:20000}],
+    retail:[{name:'Producto estrella A',spend:400000},{name:'Producto estrella B',spend:300000},{name:'Packaging premium',spend:100000},{name:'Sistemas POS',spend:80000},{name:'Merchandising',spend:50000},{name:'Suministros tienda',spend:25000}],
+    salud:[{name:'Medicamentos críticos',spend:600000},{name:'Equipos médicos',spend:400000},{name:'Reactivos diagnóstico',spend:200000},{name:'Desechables médicos',spend:150000},{name:'Servicios de limpieza',spend:80000},{name:'Material administrativo',spend:15000}],
+    it:[{name:'Licencias software crítico',spend:500000},{name:'Infraestructura cloud',spend:400000},{name:'Hardware especializado',spend:300000},{name:'Ciberseguridad',spend:200000},{name:'Soporte técnico externo',spend:150000},{name:'Material de oficina TI',spend:30000}],
+    construccion:[{name:'Acero estructural',spend:800000},{name:'Cemento y hormigón',spend:600000},{name:'Maquinaria pesada',spend:500000},{name:'Servicios especializados',spend:300000},{name:'Materiales acabado',spend:200000},{name:'EPIs y seguridad',spend:80000}],
+    servicios:[{name:'Talento especializado',spend:700000},{name:'Software de gestión',spend:200000},{name:'Formación y capacitación',spend:100000},{name:'Marketing digital',spend:150000},{name:'Suministros oficina',spend:30000}],
+    alimentacion:[{name:'Materias primas críticas',spend:700000},{name:'Envases alimentarios',spend:200000},{name:'Maquinaria proceso',spend:400000},{name:'Aditivos y conservantes',spend:150000},{name:'Logística refrigerada',spend:180000},{name:'Material limpieza',spend:40000}],
+    energia:[{name:'Turbinas / Generadores',spend:1000000},{name:'Cableado especializado',spend:500000},{name:'Sistemas SCADA',spend:400000},{name:'Mantenimiento predictivo',spend:300000},{name:'EPIs y seguridad',spend:100000},{name:'Suministros generales',spend:40000}],
+  };
+  return d[sector]||[{name:'Categoría 1',spend:100000},{name:'Categoría 2',spend:50000}];
+}
+
+// ── UPLOAD EXCEL ──────────────────────────────────────────────────
+function uploadExcel(input){
+  const file=input.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const wb=XLSX.read(e.target.result,{type:'binary'});
+    const ws=wb.Sheets[wb.SheetNames[0]];
+    const data=XLSX.utils.sheet_to_json(ws,{header:1});
+    document.getElementById('cat-tbody').innerHTML='';
+    for(let i=1;i<data.length;i++){
+      const row=data[i];
+      if(!row||!row[0])continue;
+      addRow(row[0]||'',row[1]||'');
+    }
+  };
+  reader.readAsBinaryString(file);
+}
+
+// ── AUTO SCORING ENGINE ───────────────────────────────────────────
+/*
+  Returns {impact:1-10, risk:1-10, inferredCategory:string}
+  Logic:
+  1. Match name against keyword taxonomy → base impact & risk per category type
+  2. Apply sector modifier (each sector amplifies certain risks)
+  3. Apply spend weight modifier (higher relative spend → higher impact)
+  4. Clamp to 1-10
+*/
+
+const CATEGORY_RULES = [
+  // [keywords_es, keywords_en, baseImpact, baseRisk, label_es, label_en]
+  [['materia prima','raw material','material primo','insumo','input','commodity','mineral','metal','acero','aluminio','cobre','plastico','resina'],['raw material','commodity','mineral','metal','steel','aluminum','copper','plastic','resin'],9,7,'Materia Prima','Raw Material'],
+  [['medicamento','fármaco','vacuna','drug','pharma','reactivo','reagent','biologico','biológico','diagnóstico','diagnostic'],['drug','pharma','vaccine','reagent','biologic','diagnostic'],10,9,'Medicamento / Reactivo','Drug / Reagent'],
+  [['maquinaria','equipamiento','equipo','machinery','equipment','turbina','generador','generator','planta','plant','cnc','robot','automatización','automation'],['machinery','equipment','turbine','generator','plant','cnc','robot','automation'],8,7,'Maquinaria / Equipo','Machinery / Equipment'],
+  [['software','licencia','license','saas','erp','crm','cloud','nube','plataforma','platform','sistema','system','aplicación','application'],['software','license','saas','erp','crm','cloud','platform','system','application'],8,8,'Software / Tecnología','Software / Technology'],
+  [['ciberseguridad','cybersecurity','seguridad it','it security','firewall','antivirus','siem','soc'],['cybersecurity','it security','firewall','antivirus','siem','soc'],9,9,'Ciberseguridad','Cybersecurity'],
+  [['hardware','servidor','server','ordenador','computer','dispositivo','device','red','network','telecomunicaciones','telecom'],['hardware','server','computer','device','network','telecom'],7,6,'Hardware / Infraestructura','Hardware / Infrastructure'],
+  [['logística','logistic','transporte','transport','flete','freight','distribución','distribution','almacenamiento','warehouse','courier'],['logistics','transport','freight','distribution','warehouse','courier'],6,5,'Logística / Transporte','Logistics / Transport'],
+  [['energía','energia','electricidad','electricity','gas natural','natural gas','combustible','fuel','utilities','agua','water'],['energy','electricity','natural gas','fuel','utilities','water'],7,7,'Energía / Utilities','Energy / Utilities'],
+  [['embalaje','packaging','envase','container','caja','box','botella','bottle','etiqueta','label'],['packaging','container','box','bottle','label'],5,4,'Embalaje / Packaging','Packaging'],
+  [['mantenimiento','maintenance','mro','repuesto','spare','pieza','part','reparación','repair'],['maintenance','mro','spare','part','repair'],5,6,'Mantenimiento / MRO','Maintenance / MRO'],
+  [['consultoría','consulting','consultoria','asesoría','advisory','outsourcing','servicios profesionales','professional services'],['consulting','advisory','outsourcing','professional services'],6,5,'Servicios Profesionales','Professional Services'],
+  [['talento','talent','personal','staff','rrhh','hr','recursos humanos','human resources','formación','training','capacitación'],['talent','staff','hr','human resources','training'],7,6,'Talento / RRHH','Talent / HR'],
+  [['marketing','publicidad','advertising','comunicación','communication','marca','brand','digital','campaña','campaign'],['marketing','advertising','communication','brand','digital','campaign'],5,3,'Marketing / Publicidad','Marketing / Advertising'],
+  [['construcción','construction','obra','infrastructure','hormigón','concrete','cemento','cement','acero estructural','structural steel'],['construction','infrastructure','concrete','cement','structural steel'],8,7,'Construcción / Infraestructura','Construction / Infrastructure'],
+  [['producto','product','mercancía','merchandise','artículo','article','sku','inventario','inventory','stock'],['product','merchandise','article','sku','inventory','stock'],7,5,'Producto Comercial','Commercial Product'],
+  [['equipo médico','medical equipment','instrumental','instrumento médico','medical device','implante','implant','ortopedia','orthopedic'],['medical equipment','medical device','implant','orthopedic'],9,8,'Equipo Médico','Medical Equipment'],
+  [['alimentación','alimento','food','ingrediente','ingredient','cereal','trigo','wheat','maíz','corn','soja','soy','carne','meat','leche','milk','fruta','fruit','verdura','vegetable'],['food','ingredient','cereal','wheat','corn','soy','meat','milk','fruit','vegetable'],8,7,'Alimentación / Ingrediente','Food / Ingredient'],
+  [['suministro','supply','oficina','office','papelería','stationery','tóner','toner','papel','paper','limpieza','cleaning','higiene','hygiene'],['supply','office','stationery','toner','paper','cleaning','hygiene'],2,1,'Suministros Generales','General Supplies'],
+  [['seguridad','safety','epi','ppe','protección','protection','señalización','signage'],['safety','epi','ppe','protection','signage'],4,2,'Seguridad / EPIs','Safety / PPE'],
+  [['scada','plc','instrumentación','instrumentation','sensor','control','automatización industrial','industrial automation'],['scada','plc','instrumentation','sensor','control','industrial automation'],9,8,'Automatización Industrial','Industrial Automation'],
+];
+
+// Sector risk amplifiers: {sector: {category_label_fragment: riskBoost, impactBoost}}
+const SECTOR_MODIFIERS = {
+  manufactura: {raw:+1, machinery:+1, mro:+1, energy:+1},
+  retail:      {product:+2, logistics:+1, packaging:+1},
+  salud:       {drug:+1, medical:+1, reagent:+1, cyber:+1},
+  it:          {software:+1, cyber:+2, hardware:+1},
+  construccion:{construction:+1, machinery:+1, steel:+1},
+  servicios:   {talent:+2, consulting:+1, software:+1},
+  alimentacion:{food:+2, packaging:+1, logistics:+1, ingredient:+1},
+  energia:     {scada:+1, machinery:+1, energy:+1, automation:+1},
+};
+
+function scoreItem(name, spend, totalSpend, sector){
+  const nl = (name||'').toLowerCase();
+  let impact=4, risk=4, inferredEs='Otros', inferredEn='Others';
+
+  // Find best matching rule
+  for(const rule of CATEGORY_RULES){
+    const [kws_es, kws_en, bi, br, les, len] = rule;
+    const allKw = [...kws_es, ...kws_en];
+    if(allKw.some(kw=>nl.includes(kw))){
+      impact=bi; risk=br; inferredEs=les; inferredEn=len; break;
+    }
+  }
+
+  // Sector modifier: boost if keyword in sector amplifiers matches inferred category
+  const mods = SECTOR_MODIFIERS[sector]||{};
+  const inferred = inferredEs.toLowerCase();
+  let sectorBoostImpact=0, sectorBoostRisk=0;
+  for(const [key,boost] of Object.entries(mods)){
+    if(inferred.includes(key)||nl.includes(key)){
+      sectorBoostRisk += boost;
+      sectorBoostImpact += Math.ceil(boost*0.5);
+    }
+  }
+  impact = Math.min(10, impact + sectorBoostImpact);
+  risk   = Math.min(10, risk   + sectorBoostRisk);
+
+  // Spend weight: items representing >20% of total → impact boost; <2% → small penalty
+  if(totalSpend>0){
+    const pct = spend/totalSpend;
+    if(pct>0.3)      impact=Math.min(10,impact+2);
+    else if(pct>0.2) impact=Math.min(10,impact+1);
+    else if(pct<0.02) impact=Math.max(1,impact-1);
+  }
+
+  const inferred_label = lang==='en'? inferredEn : inferredEs;
+  return {impact:Math.round(impact), risk:Math.round(risk), inferredLabel:inferred_label, inferredEs, inferredEn};
+}
+
+// ── GENERATE MATRIX ───────────────────────────────────────────────
+function generateMatrix(){
+  const sector=document.getElementById('sector-select').value;
+  if(!sector){alert(lang==='es'?'Selecciona el sector de la empresa primero.':'Please select the company sector first.');return;}
+
+  const rows=document.querySelectorAll('#cat-tbody tr');
+  const raw=[];
+  rows.forEach(tr=>{
+    const inputs=tr.querySelectorAll('input');
+    const name=(inputs[0].value||'').trim();
+    const spend=parseFloat((inputs[1].value||'0').replace(/[^0-9.]/g,''))||0;
+    if(name) raw.push({name,spend});
+  });
+
+  if(!raw.length){alert(lang==='es'?'Añade al menos una categoría o proveedor.':'Add at least one category or supplier.');return;}
+
+  const totalSpend=raw.reduce((s,d)=>s+d.spend,0);
+
+  matrixData=raw.map(d=>{
+    const scores=scoreItem(d.name,d.spend,totalSpend,sector);
+    const highImpact=scores.impact>=5.5, highRisk=scores.risk>=5.5;
+    let quadrant;
+    if(highImpact&&highRisk) quadrant='strategic';
+    else if(!highImpact&&highRisk) quadrant='bottleneck';
+    else if(highImpact&&!highRisk) quadrant='leverage';
+    else quadrant='noncritical';
+    return {...d,...scores,quadrant};
+  });
+
+  renderMatrix(); renderKPIs(); renderScoreTable(); renderRecommendations();
+  showSection('matrix');
+  // Defer scatter until DOM is painted and section is visible
+  setTimeout(()=>renderScatter(), 120);
+}
+
+// ── RENDER MATRIX ─────────────────────────────────────────────────
+function renderMatrix(){
+  const clientName=document.getElementById('client-name').value||'—';
+  const sector=document.getElementById('sector-select').value;
+  const analyst=document.getElementById('analyst-name').value;
+  const date=document.getElementById('analysis-date').value;
+  const sectorMap={manufactura:'Manufactura',retail:'Retail',salud:'Salud/Farmacia',it:'Tecnología/IT',construccion:'Construcción',servicios:'Servicios',alimentacion:'Alimentación',energia:'Energía'};
+  document.getElementById('matrix-client-name').textContent=clientName;
+  document.getElementById('matrix-sector-badge').textContent=sectorMap[sector]||sector;
+  document.getElementById('matrix-date-badge').textContent=date;
+  document.getElementById('matrix-analyst-badge').textContent=(lang==='es'?'Analista':'Analyst')+': '+analyst;
+
+  ['strategic','bottleneck','leverage','noncritical'].forEach(q=>{
+    const el=document.getElementById('items-'+q);
+    const items=matrixData.filter(d=>d.quadrant===q).sort((a,b)=>b.spend-a.spend);
+    el.innerHTML=items.length?items.map(i=>`<div class="cell-item"><span>${i.name}</span><span class="item-spend">${fmtSpend(i.spend)}</span></div>`).join('')
+      :`<div style="font-size:.7rem;color:rgba(255,255,255,.3);font-style:italic">${lang==='es'?'Sin elementos':'No items'}</div>`;
+  });
+}
+
+// ── RENDER KPIs ───────────────────────────────────────────────────
+function renderKPIs(){
+  const total=matrixData.reduce((s,d)=>s+d.spend,0);
+  const byQ=q=>matrixData.filter(d=>d.quadrant===q);
+  const L=lang;
+  document.getElementById('kpi-row').innerHTML=`
+    <div class="kpi"><div class="kpi-label">${L==='es'?'Gasto Total':'Total Spend'}</div><div class="kpi-value">${fmtSpend(total)}</div><div class="kpi-sub">${matrixData.length} ${L==='es'?'elementos':'items'}</div></div>
+    <div class="kpi"><div class="kpi-label">⭐ ${L==='es'?'Estratégico':'Strategic'}</div><div class="kpi-value" style="color:#93c5fd">${byQ('strategic').length}</div><div class="kpi-sub">${fmtSpend(byQ('strategic').reduce((s,d)=>s+d.spend,0))}</div></div>
+    <div class="kpi"><div class="kpi-label">💪 ${L==='es'?'Apalancamiento':'Leverage'}</div><div class="kpi-value" style="color:#6ee7b7">${byQ('leverage').length}</div><div class="kpi-sub">${fmtSpend(byQ('leverage').reduce((s,d)=>s+d.spend,0))}</div></div>
+    <div class="kpi"><div class="kpi-label">⚠️ ${L==='es'?'Cuello de Botella':'Bottleneck'}</div><div class="kpi-value" style="color:#fcd34d">${byQ('bottleneck').length}</div><div class="kpi-sub">${fmtSpend(byQ('bottleneck').reduce((s,d)=>s+d.spend,0))}</div></div>`;
+}
+
+// ── SCORE TABLE ───────────────────────────────────────────────────
+function renderScoreTable(){
+  const L=lang;
+  const qLabels={strategic:L==='es'?'Estratégico':'Strategic',leverage:L==='es'?'Apalancamiento':'Leverage',bottleneck:L==='es'?'Cuello de Botella':'Bottleneck',noncritical:L==='es'?'No Crítico':'Non-Critical'};
+  const qClass={strategic:'pill-strategic',leverage:'pill-leverage',bottleneck:'pill-bottleneck',noncritical:'pill-noncritical'};
+  const chipClass=v=>v>=7?'chip-high':v>=4?'chip-mid':'chip-low';
+  document.getElementById('score-tbody').innerHTML=matrixData.map(d=>`
+    <tr>
+      <td>${d.name}</td>
+      <td><span style="font-size:.72rem;color:var(--text2)">${L==='es'?d.inferredEs:d.inferredEn}</span></td>
+      <td>${fmtSpend(d.spend)}</td>
+      <td><span class="score-chip ${chipClass(d.impact)}">${d.impact}/10</span></td>
+      <td><span class="score-chip ${chipClass(d.risk)}">${d.risk}/10</span></td>
+      <td><span class="quadrant-pill ${qClass[d.quadrant]}">${qLabels[d.quadrant]}</span></td>
+    </tr>`).join('');
+}
+
+// ── RECOMMENDATIONS ───────────────────────────────────────────────
+function renderRecommendations(){
+  const L=lang;
+  const RECS={
+    strategic:{color:'rec-strategic',icon:'⭐',tagClass:'',titleEs:'Estratégico',titleEn:'Strategic',color2:'#93c5fd',
+      es:[['Desarrollar alianzas estratégicas a largo plazo con proveedores clave','urgent'],['Implementar planes de continuidad de suministro (BCP)','urgent'],['Evaluar integración vertical o acuerdos de co-inversión','short'],['Monitorizar KPIs de desempeño mensualmente','short'],['Negociar contratos plurianuales con cláusulas de revisión de precios','mid']],
+      en:[['Develop long-term strategic alliances with key suppliers','urgent'],['Implement supply continuity plans (BCP)','urgent'],['Evaluate vertical integration or co-investment agreements','short'],['Monitor monthly performance KPIs','short'],['Negotiate multi-year contracts with price review clauses','mid']]},
+    leverage:{color:'rec-leverage',icon:'💪',titleEs:'Apalancamiento',titleEn:'Leverage',color2:'#6ee7b7',
+      es:[['Consolidar volúmenes de compra para obtener mejores precios','short'],['Desarrollar base de proveedores alternativa y competitiva','short'],['Implementar subastas inversas y RFQ competitivos','mid'],['Establecer métricas de ahorro y eficiencia de compras','mid'],['Aprovechar poder de negociación para mejorar condiciones contractuales','short']],
+      en:[['Consolidate purchase volumes for better pricing','short'],['Develop an alternative and competitive supplier base','short'],['Implement reverse auctions and competitive RFQs','mid'],['Set savings and purchasing efficiency metrics','mid'],['Leverage negotiating power to improve contract terms','short']]},
+    bottleneck:{color:'rec-bottleneck',icon:'⚠️',titleEs:'Cuello de Botella',titleEn:'Bottleneck',color2:'#fcd34d',
+      es:[['Crear stock de seguridad para mitigar riesgo de interrupción','urgent'],['Buscar y homologar proveedores alternativos urgentemente','urgent'],['Establecer acuerdos de suministro garantizado y reserva de capacidad','short'],['Evaluar sustitución tecnológica del producto o servicio','mid'],['Implementar sistema de alerta temprana y monitorización de riesgo','short']],
+      en:[['Create safety stock to mitigate supply disruption risk','urgent'],['Urgently identify and qualify alternative suppliers','urgent'],['Establish guaranteed supply agreements and capacity reservations','short'],['Evaluate technological substitution of the product or service','mid'],['Implement early warning and risk monitoring system','short']]},
+    noncritical:{color:'rec-noncritical',icon:'📦',titleEs:'No Crítico',titleEn:'Non-Critical',color2:'#94a3b8',
+      es:[['Automatizar procesos de compra mediante catálogos y e-procurement','mid'],['Consolidar proveedores para reducir complejidad operativa','mid'],['Simplificar procesos y reducir carga administrativa','mid'],['Considerar outsourcing de gestión de compras menores','mid'],['Revisar frecuencias de pedido y tamaños de lote óptimos','mid']],
+      en:[['Automate purchasing with catalogs and e-procurement','mid'],['Consolidate suppliers to reduce operational complexity','mid'],['Simplify processes and reduce administrative burden','mid'],['Consider outsourcing of minor purchasing management','mid'],['Review order frequencies and optimal batch sizes','mid']]},
+  };
+  const bL={urgent:L==='es'?'Urgente':'Urgent',short:L==='es'?'Corto Plazo':'Short-term',mid:L==='es'?'Medio Plazo':'Mid-term'};
+  const bC={urgent:'badge-urgent',short:'badge-short',mid:'badge-mid'};
+  const qL={strategic:L==='es'?'Estratégico':'Strategic',leverage:L==='es'?'Apalancamiento':'Leverage',bottleneck:L==='es'?'Cuello de Botella':'Bottleneck',noncritical:L==='es'?'No Crítico':'Non-Critical'};
+
+  document.getElementById('rec-grid').innerHTML=Object.entries(RECS).map(([q,r])=>{
+    const items=matrixData.filter(d=>d.quadrant===q);
+    const title=L==='es'?r.titleEs:r.titleEn;
+    const namesHtml=items.length
+      ?`<div style="margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px;">${items.map(i=>`<span style="background:rgba(255,255,255,.07);border-radius:4px;padding:2px 7px;font-size:.68rem;color:var(--text2)">${i.name}</span>`).join('')}</div>`
+      :`<div style="font-size:.73rem;color:var(--text2);margin-bottom:8px;font-style:italic">${L==='es'?'Sin categorías en este cuadrante':'No categories in this quadrant'}</div>`;
+    const recs=L==='es'?r.es:r.en;
+    const recsHtml=recs.map(([txt,b])=>`<li>${txt}<span class="action-badge ${bC[b]}">${bL[b]}</span></li>`).join('');
+    return `<div class="rec-card ${r.color}"><div class="rec-title" style="color:${r.color2}">${r.icon} ${title}</div>${namesHtml}<ul class="rec-items">${recsHtml}</ul></div>`;
+  }).join('');
+}
+
+// ── EXPORT ────────────────────────────────────────────────────────
+function exportPNG(){
+  html2canvas(document.getElementById('matrix-printable'),{backgroundColor:'#0f2044',scale:2}).then(canvas=>{
+    const a=document.createElement('a');
+    a.download=`Kraljic_${document.getElementById('client-name').value||'matrix'}.png`;
+    a.href=canvas.toDataURL(); a.click();
+  });
+}
+function exportPDF(){
+  html2canvas(document.getElementById('matrix-printable'),{backgroundColor:'#0f2044',scale:2}).then(canvas=>{
+    const img=canvas.toDataURL('image/png');
+    const pw=794,ph=Math.round(pw*(canvas.height/canvas.width));
+    const w=window.open('','_blank');
+    w.document.write(`<html><head><title>Kraljic</title></head><body style="margin:0;background:#0f2044;"><img src="${img}" style="width:${pw}px;display:block;margin:0 auto;"><p style="text-align:center;font-family:sans-serif;font-size:11px;color:#888;margin-top:8px;">Matriz de Kraljic · Creado por Elymar Estévez</p></body></html>`);
+    w.document.close(); w.focus(); setTimeout(()=>w.print(),600);
+  });
+}
+
+// ── SAVE / LOAD CLIENTS ───────────────────────────────────────────
+function saveClient(){
+  document.getElementById('modal-client-input').value=document.getElementById('client-name').value.trim();
+  document.getElementById('modal-save').classList.add('open');
+}
+async function confirmSave(){
+  const name=document.getElementById('modal-client-input').value.trim();
+  if(!name){alert(lang==='es'?'Introduce un nombre de cliente':'Enter a client name');return;}
+  const sector=document.getElementById('sector-select').value;
+  clients[name]={name,sector,analyst:document.getElementById('analyst-name').value,date:document.getElementById('analysis-date').value,matrixData,inputMode};
+  try{await window.storage.set('clients',JSON.stringify(clients));}catch(e){}
+  closeModal('modal-save'); renderClientList();
+  alert(lang==='es'?`✅ Cliente "${name}" guardado.`:`✅ Client "${name}" saved.`);
+}
+async function loadClients(){
+  try{const r=await window.storage.get('clients');if(r&&r.value)clients=JSON.parse(r.value);}catch(e){clients={};}
+  renderClientList();
+}
+function renderClientList(){
+  const keys=Object.keys(clients);
+  const wrap=document.getElementById('client-list-wrap');
+  if(!keys.length){wrap.innerHTML=`<div class="no-data">${lang==='es'?'No hay clientes guardados aún.':'No saved clients yet.'}</div>`;return;}
+  const sMap={manufactura:'Manufactura',retail:'Retail',salud:'Salud',it:'IT',construccion:'Construcción',servicios:'Servicios',alimentacion:'Alimentación',energia:'Energía'};
+  wrap.innerHTML=keys.map(k=>{
+    const c=clients[k];
+    return `<div class="client-item"><div><div class="client-name-lbl">🏢 ${c.name}</div><div class="client-meta">${sMap[c.sector]||c.sector} · ${c.date} · ${c.matrixData.length} ${lang==='es'?'elementos':'items'}</div></div><div class="flex" style="gap:6px;"><button class="btn btn-primary btn-sm" onclick="loadClient('${k}')">${lang==='es'?'Cargar':'Load'}</button><button class="btn btn-secondary btn-sm" style="color:var(--red)" onclick="deleteClient('${k}')">✕</button></div></div>`;
+  }).join('');
+  wrap.innerHTML+=`<div style="margin-top:10px;font-size:.73rem;color:var(--text2)">💡 ${lang==='es'?'Haz clic en Cargar para visualizar la matriz de un cliente.':'Click Load to view a client\'s matrix.'}</div>`;
+}
+function loadClient(key){
+  const c=clients[key]; if(!c)return;
+  document.getElementById('client-name').value=c.name;
+  document.getElementById('sector-select').value=c.sector;
+  document.getElementById('analyst-name').value=c.analyst||'Elymar Estévez';
+  document.getElementById('analysis-date').value=c.date;
+  matrixData=c.matrixData; inputMode=c.inputMode||'category';
+  document.getElementById('cat-tbody').innerHTML='';
+  matrixData.forEach(d=>addRow(d.name,d.spend));
+  renderMatrix(); renderKPIs(); renderScoreTable(); renderRecommendations();
+  showSection('matrix');
+}
+async function deleteClient(key){
+  if(!confirm(lang==='es'?`¿Eliminar cliente "${key}"?`:`Delete client "${key}"?`))return;
+  delete clients[key];
+  try{await window.storage.set('clients',JSON.stringify(clients));}catch(e){}
+  renderClientList();
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+// ── SCATTER CHART ─────────────────────────────────────────────────
+function renderScatter(){
+  const canvas=document.getElementById('scatter-canvas');
+  const wrap=document.getElementById('scatter-wrap');
+  if(!canvas||!wrap||!matrixData.length) return;
+
+  // ── Agrupar por categoría inferida ──────────────────────────────
+  const catMap={};
+  matrixData.forEach(d=>{
+    const key=lang==='es'?d.inferredEs:d.inferredEn;
+    if(!catMap[key]){
+      catMap[key]={name:key,spend:0,impact:0,risk:0,count:0,quadrant:d.quadrant,color:{strategic:'#3b82f6',leverage:'#10b981',bottleneck:'#f59e0b',noncritical:'#64748b'}[d.quadrant],inferredEs:d.inferredEs,inferredEn:d.inferredEn};
+    }
+    catMap[key].spend+=d.spend;
+    catMap[key].impact+=d.impact;
+    catMap[key].risk+=d.risk;
+    catMap[key].count++;
+  });
+  // Promediar impact y risk; recalcular cuadrante por categoría
+  const plotData=Object.values(catMap).map(c=>{
+    const impact=Math.round(c.impact/c.count);
+    const risk=Math.round(c.risk/c.count);
+    const hi=impact>=5.5, hr=risk>=5.5;
+    const quadrant=hi&&hr?'strategic':!hi&&hr?'bottleneck':hi&&!hr?'leverage':'noncritical';
+    const color={strategic:'#3b82f6',leverage:'#10b981',bottleneck:'#f59e0b',noncritical:'#64748b'}[quadrant];
+    return {...c,impact,risk,quadrant,color};
+  });
+
+  const W=wrap.offsetWidth||700;
+  const H=520;
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=W*dpr; canvas.height=H*dpr;
+  canvas.style.width=W+'px'; canvas.style.height=H+'px';
+  const ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+
+  const PAD={l:68,r:30,t:30,b:58};
+  const PW=W-PAD.l-PAD.r, PH=H-PAD.t-PAD.b;
+
+  // ── Quadrant backgrounds & titles
+  const quads=[
+    {x:0,y:.5,w:.5,h:.5,bg:'rgba(245,158,11,.09)',lbl:lang==='es'?'Cuello de Botella':'Bottleneck',lc:'rgba(245,158,11,.45)'},
+    {x:.5,y:.5,w:.5,h:.5,bg:'rgba(59,130,246,.11)',lbl:lang==='es'?'Estratégico':'Strategic',lc:'rgba(59,130,246,.45)'},
+    {x:0,y:0,w:.5,h:.5,bg:'rgba(100,116,139,.08)',lbl:lang==='es'?'No Crítico':'Non-Critical',lc:'rgba(100,116,139,.4)'},
+    {x:.5,y:0,w:.5,h:.5,bg:'rgba(16,185,129,.09)',lbl:lang==='es'?'Apalancamiento':'Leverage',lc:'rgba(16,185,129,.45)'},
+  ];
+  quads.forEach(q=>{
+    ctx.fillStyle=q.bg;
+    ctx.fillRect(PAD.l+q.x*PW, PAD.t+(1-q.y-q.h)*PH, q.w*PW, q.h*PH);
+    ctx.font='bold 12px Segoe UI,sans-serif';
+    ctx.fillStyle=q.lc;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(q.lbl.toUpperCase(), PAD.l+(q.x+q.w/2)*PW, PAD.t+(1-q.y-q.h/2)*PH);
+  });
+
+  // ── Grid
+  ctx.strokeStyle='rgba(255,255,255,.05)'; ctx.lineWidth=1;
+  [.25,.5,.75].forEach(f=>{
+    ctx.beginPath(); ctx.moveTo(PAD.l+f*PW,PAD.t); ctx.lineTo(PAD.l+f*PW,PAD.t+PH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(PAD.l,PAD.t+f*PH); ctx.lineTo(PAD.l+PW,PAD.t+f*PH); ctx.stroke();
+  });
+  // Mid dividers
+  ctx.strokeStyle='rgba(255,255,255,.2)'; ctx.lineWidth=1.2; ctx.setLineDash([5,4]);
+  ctx.beginPath(); ctx.moveTo(PAD.l+PW/2,PAD.t); ctx.lineTo(PAD.l+PW/2,PAD.t+PH); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(PAD.l,PAD.t+PH/2); ctx.lineTo(PAD.l+PW,PAD.t+PH/2); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // ── Axes
+  ctx.strokeStyle='rgba(255,255,255,.28)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(PAD.l,PAD.t); ctx.lineTo(PAD.l,PAD.t+PH); ctx.lineTo(PAD.l+PW,PAD.t+PH); ctx.stroke();
+
+  // ── Points
+  const maxSpend=Math.max(...plotData.map(d=>d.spend),1);
+  const minR=7, maxR=22;
+  const COLORS={strategic:'#3b82f6',leverage:'#10b981',bottleneck:'#f59e0b',noncritical:'#64748b'};
+
+  const pts=plotData.map(d=>{
+    const px=PAD.l+0.05*PW+(d.spend/maxSpend)*PW*0.9;
+    const py=PAD.t+PH-0.05*PH-((d.risk-1)/9)*PH*0.9;
+    const r=minR+(d.spend/maxSpend)*(maxR-minR);
+    return {...d, px, py, r};
+  });
+
+  // ── Label placement with force-separation
+  const FONT_SIZE=10;
+  ctx.font=`600 ${FONT_SIZE}px Segoe UI,sans-serif`;
+  const labels=pts.map(p=>{
+    const short=p.name.length>18?p.name.substring(0,17)+'…':p.name;
+    const tw=ctx.measureText(short).width;
+    // initial label position: prefer above-right
+    let lx=p.px+p.r+4;
+    let ly=p.py-p.r-8;
+    return {p, short, tw, lx, ly, w:tw+6, h:FONT_SIZE+4};
+  });
+
+  // Iterative label collision resolution (simple force push, 30 iters)
+  for(let iter=0;iter<30;iter++){
+    for(let i=0;i<labels.length;i++){
+      const a=labels[i];
+      for(let j=i+1;j<labels.length;j++){
+        const b=labels[j];
+        const ox=Math.abs(a.lx-b.lx)-(a.w/2+b.w/2+4);
+        const oy=Math.abs(a.ly-b.ly)-(a.h/2+b.h/2+4);
+        if(ox<0&&oy<0){
+          const dx=a.lx<b.lx?-1:1, dy=a.ly<b.ly?-1:1;
+          const push=3;
+          a.lx+=dx*push; b.lx-=dx*push;
+          if(Math.abs(oy)<Math.abs(ox)){a.ly+=dy*push; b.ly-=dy*push;}
+        }
+      }
+      // Keep inside canvas
+      a.lx=Math.max(PAD.l+a.w/2+2, Math.min(W-PAD.r-a.w/2-2, a.lx));
+      a.ly=Math.max(PAD.t+a.h/2+2, Math.min(H-PAD.b-2, a.ly));
+    }
+  }
+
+  // ── Draw connector lines first
+  labels.forEach(({p,lx,ly})=>{
+    ctx.strokeStyle=p.color+'88'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(p.px,p.py); ctx.lineTo(lx,ly); ctx.stroke();
+  });
+
+  // ── Draw bubbles
+  pts.forEach(p=>{
+    ctx.shadowColor=p.color; ctx.shadowBlur=14;
+    ctx.beginPath(); ctx.arc(p.px,p.py,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.color+'bb'; ctx.fill();
+    ctx.strokeStyle=p.color; ctx.lineWidth=2; ctx.stroke();
+    ctx.shadowBlur=0;
+    // Risk score inside bubble if large enough
+    if(p.r>=13){
+      ctx.font=`bold ${Math.min(11,p.r-2)}px Segoe UI,sans-serif`;
+      ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(p.risk, p.px, p.py);
+    }
+  });
+
+  // ── Draw labels with pill background
+  labels.forEach(({short,lx,ly,w,h,p})=>{
+    ctx.font=`600 ${FONT_SIZE}px Segoe UI,sans-serif`;
+    // Pill bg
+    const bx=lx-w/2, by=ly-h/2;
+    ctx.fillStyle='rgba(10,22,40,.82)';
+    ctx.beginPath();
+    ctx.roundRect?ctx.roundRect(bx,by,w,h,4):ctx.rect(bx,by,w,h);
+    ctx.fill();
+    ctx.strokeStyle=p.color+'66'; ctx.lineWidth=.8; ctx.stroke();
+    // Text
+    ctx.fillStyle='#e2e8f0'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(short, lx, ly);
+  });
+
+  // ── Axis tick labels
+  ctx.fillStyle='rgba(255,255,255,.4)'; ctx.font='10px Segoe UI,sans-serif';
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  [0,.25,.5,.75,1].forEach(f=>{
+    const val=f*maxSpend;
+    ctx.fillText(fmtSpend(val), PAD.l+0.05*PW+f*PW*0.9, PAD.t+PH+7);
+  });
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  [1,3,5,7,10].forEach(v=>{
+    const py=PAD.t+PH-0.05*PH-((v-1)/9)*PH*0.9;
+    ctx.fillText(v, PAD.l-7, py);
+  });
+
+  // ── Axis titles
+  ctx.fillStyle='rgba(255,255,255,.55)'; ctx.font='bold 10px Segoe UI,sans-serif';
+  ctx.textAlign='center'; ctx.textBaseline='bottom';
+  ctx.fillText(lang==='es'?'GASTO ANUAL (€)':'ANNUAL SPEND (€)', PAD.l+PW/2, H-4);
+  ctx.save();
+  ctx.translate(13, PAD.t+PH/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(lang==='es'?'RIESGO & COMPLEJIDAD':'RISK & COMPLEXITY', 0, 0);
+  ctx.restore();
+
+  canvas._pts=pts;
+}
+
+// Tooltip
+(function(){
+  let tip=null;
+  document.addEventListener('mousemove',e=>{
+    const canvas=document.getElementById('scatter-canvas');
+    if(!canvas||!canvas._pts) return;
+    const rect=canvas.getBoundingClientRect();
+    const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+    let hit=null;
+    for(const p of canvas._pts){
+      const dist=Math.sqrt((mx-p.px)**2+(my-p.py)**2);
+      if(dist<=p.r+4){hit=p;break;}
+    }
+    if(tip){tip.remove();tip=null;}
+    if(hit){
+      tip=document.createElement('div');
+      tip.style.cssText=`position:fixed;background:#0d1f3c;border:1px solid #1e3a6e;border-radius:8px;padding:10px 13px;font-size:.78rem;color:#e2e8f0;pointer-events:none;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.5);max-width:200px;`;
+      tip.innerHTML=`<div style="font-weight:700;margin-bottom:5px;color:#fff">${hit.name}</div>
+        <div style="color:#94a3b8;margin-bottom:3px">${lang==='es'?'Categoría':'Category'}: <span style="color:#e2e8f0">${lang==='es'?hit.inferredEs:hit.inferredEn}</span></div>
+        <div style="color:#94a3b8;margin-bottom:3px">${lang==='es'?'Gasto':'Spend'}: <span style="color:#fff;font-weight:700">${fmtSpend(hit.spend)}</span></div>
+        <div style="color:#94a3b8;margin-bottom:3px">${lang==='es'?'Impacto':'Impact'}: <span style="color:#fff">${hit.impact}/10</span></div>
+        <div style="color:#94a3b8;margin-bottom:6px">${lang==='es'?'Riesgo':'Risk'}: <span style="color:#fff">${hit.risk}/10</span></div>
+        <div style="display:inline-block;padding:2px 8px;border-radius:8px;font-size:.7rem;font-weight:700;background:${hit.color}33;color:${hit.color}">${lang==='es'?{strategic:'Estratégico',leverage:'Apalancamiento',bottleneck:'Cuello de Botella',noncritical:'No Crítico'}[hit.quadrant]:{strategic:'Strategic',leverage:'Leverage',bottleneck:'Bottleneck',noncritical:'Non-Critical'}[hit.quadrant]}</div>`;
+      document.body.appendChild(tip);
+      tip.style.left=(e.clientX+14)+'px';
+      tip.style.top=(e.clientY-10)+'px';
+    }
+  });
+  document.addEventListener('mouseleave',()=>{if(tip){tip.remove();tip=null;}});
+})();
+
+// ── UTILS ─────────────────────────────────────────────────────────
+function fmtSpend(n){if(n>=1000000)return(n/1000000).toFixed(1)+'M€';if(n>=1000)return(n/1000).toFixed(0)+'K€';return n.toFixed(0)+'€';}
+</script>
+</body>
+</html>
